@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuarTopup - Status Pembayaran</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:linear-gradient(180deg,#ffffff,#e6e6e6);
+}
+
+.header{
+    padding:18px;
+    text-align:center;
+    background:#ffffff;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+
+.header h1{
+    margin:0;
+    font-size:24px;
+    font-weight:800;
+}
+
+.container{
+    padding:20px;
+}
+
+.box{
+    background:#fff;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:0 6px 16px rgba(0,0,0,.12);
+}
+
+.status{
+    text-align:center;
+    font-size:18px;
+    font-weight:800;
+}
+
+.status span{
+    display:block;
+    font-size:14px;
+    font-weight:500;
+    color:#666;
+    margin-top:6px;
+}
+
+.timer{
+    margin-top:10px;
+    font-size:20px;
+    font-weight:800;
+    color:#d9534f;
+}
+
+.detail{
+    font-size:14px;
+    line-height:1.6;
+}
+
+.total{
+    font-size:18px;
+    font-weight:800;
+    text-align:center;
+    margin-top:10px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    font-weight:700;
+    border:none;
+    border-radius:14px;
+    background:#000;
+    color:#fff;
+    cursor:pointer;
+    margin-top:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Status Pembayaran</h1>
+</div>
+
+<div class="container">
+
+    <div class="box">
+        <div class="status" id="statusText">
+            ⏳ MENUNGGU PEMBAYARAN
+            <span>Selesaikan pembayaran sebelum waktu habis</span>
+            <div class="timer" id="timer">02:00</div>
+        </div>
+    </div>
+
+    <div class="box">
+        <div class="detail">
+            <b>Game:</b> <span id="game"></span><br>
+            <b>ID Player:</b> <span id="idPlayer"></span><br>
+            <b>Nominal:</b> <span id="nominal"></span><br>
+            <b>Metode Pembayaran:</b> <span id="payment"></span>
+        </div>
+
+        <div class="total" id="total"></div>
+    </div>
+
+    <div class="box">
+        <div class="detail" id="paymentDetail"></div>
+        <button onclick="kirimWA()">KIRIM BUKTI PEMBAYARAN</button>
+    </div>
+
+</div>
+
+<script>
+// AMBIL DATA
+const game = localStorage.getItem("game");
+const idPlayer = localStorage.getItem("id");
+const nominal = localStorage.getItem("nominal");
+const harga = localStorage.getItem("harga");
+const payment = localStorage.getItem("payment");
+
+// TAMPILKAN DATA
+document.getElementById("game").innerText = game;
+document.getElementById("idPlayer").innerText = idPlayer;
+document.getElementById("nominal").innerText = nominal;
+document.getElementById("payment").innerText = payment;
+document.getElementById("total").innerText =
+    "Total Pembayaran: Rp " + Number(harga).toLocaleString("id-ID");
+
+// NOMOR PAYMENT
+const nomor = payment === "DANA"
+    ? "085266742727"
+    : "083125843867";
+
+document.getElementById("paymentDetail").innerHTML = `
+<b>Transfer ke:</b><br>
+<b>${payment}</b><br>
+${nomor}<br><br>
+Setelah transfer, klik tombol di bawah untuk mengirim bukti pembayaran.
+`;
+
+// TIMER 2 MENIT
+let waktu = 120;
+const timerEl = document.getElementById("timer");
+const statusText = document.getElementById("statusText");
+
+const hitungMundur = setInterval(()=>{
+    let menit = Math.floor(waktu / 60);
+    let detik = waktu % 60;
+
+    timerEl.innerText =
+        String(menit).padStart(2,"0") + ":" +
+        String(detik).padStart(2,"0");
+
+    if(waktu <= 0){
+        clearInterval(hitungMundur);
+        statusText.innerHTML = "❌ WAKTU PEMBAYARAN HABIS";
+        timerEl.style.display="none";
+    }
+    waktu--;
+},1000);
+
+// KIRIM WA + UBAH STATUS
+function kirimWA(){
+    statusText.innerHTML = `
+        🔄 PEMBAYARAN SEDANG DIPROSES
+        <span>Mohon tunggu, admin sedang memeriksa pembayaran</span>
+    `;
+    timerEl.style.display="none";
+
+    const pesan = `
+Halo Admin ZUAR TOP UP
+
+Game: ${game}
+ID Player: ${idPlayer}
+Nominal: ${nominal}
+Total: Rp ${Number(harga).toLocaleString("id-ID")}
+Metode: ${payment}
+Nomor Tujuan: ${nomor}
+
+Saya sudah transfer, ini bukti pembayarannya.
+    `;
+
+    setTimeout(()=>{
+        window.location.href =
+        "https://wa.me/6283125843867?text=" + encodeURIComponent(pesan);
+    }, 800);
+}
+</script>
+
+</body>
+</html>

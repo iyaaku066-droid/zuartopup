@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuarTopup - Order</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:linear-gradient(180deg,#ffffff,#e6e6e6);
+}
+.header{
+    padding:18px;
+    text-align:center;
+    background:#ffffff;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+.header h1{
+    margin:0;
+    font-size:24px;
+    font-weight:800;
+}
+.container{
+    padding:20px;
+}
+.box{
+    background:#fff;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:0 6px 16px rgba(0,0,0,.12);
+}
+label{
+    font-size:14px;
+    font-weight:600;
+}
+input{
+    width:100%;
+    padding:10px;
+    margin-top:6px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+.nominal-grid,.pay-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:12px;
+}
+.nominal,.pay{
+    padding:14px;
+    text-align:center;
+    border-radius:14px;
+    border:1px solid #ccc;
+    cursor:pointer;
+    font-weight:700;
+    background:#f9f9f9;
+}
+.nominal.active,.pay.active{
+    background:#ededed;
+    border:2px solid #000;
+}
+.total{
+    text-align:center;
+    font-size:18px;
+    font-weight:800;
+    margin-top:14px;
+}
+.payment-number{
+    margin-top:10px;
+    padding:12px;
+    border-radius:12px;
+    background:#f4f4f4;
+    font-size:14px;
+    text-align:center;
+    display:none;
+}
+button{
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    font-weight:700;
+    border:none;
+    border-radius:14px;
+    background:#000;
+    color:#fff;
+    cursor:pointer;
+    margin-top:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1 id="judulGame">Order</h1>
+</div>
+
+<div class="container">
+
+    <div class="box">
+        <label>ID Player (WAJIB)</label>
+        <input type="text" id="playerId" placeholder="Masukkan ID Player">
+    </div>
+
+    <div class="box">
+        <label>Pilih Nominal</label>
+        <div class="nominal-grid" id="nominalList"></div>
+    </div>
+
+    <div class="box">
+        <label>Pilih Metode Pembayaran</label>
+        <div class="pay-grid">
+            <div class="pay" onclick="pilihPay(this,'DANA')">DANA</div>
+            <div class="pay" onclick="pilihPay(this,'GoPay')">GoPay</div>
+        </div>
+
+        <div class="payment-number" id="paymentInfo"></div>
+
+        <div class="total" id="totalHarga">Total: -</div>
+
+        <button onclick="lanjut()">LANJUT PEMBAYARAN</button>
+    </div>
+
+</div>
+
+<script>
+const game = localStorage.getItem("game");
+document.getElementById("judulGame").innerText = game;
+
+let data = {};
+
+// ===== DATA HARGA FINAL =====
+if(game === "Free Fire"){
+    data = {
+        "10 💎":2000,
+        "25 💎":5000,
+        "50 💎":8000,
+        "70 💎":10000,
+        "100 💎":15000,
+        "140 💎":20000,
+        "210 💎":30000,
+        "355 💎":48000,
+        "420 💎":58000,
+        "720 💎":96000
+    };
+}
+
+if(game === "PUBG Mobile"){
+    data = {
+        "60 UC":17000,
+        "300 UC":80000,
+        "600 UC":160000,
+        "1500 UC":395000,
+        "3000 UC":785000,
+        "6000 UC":1600000
+    };
+}
+
+if(game === "Mobile Legends"){
+    data = {
+        "5 💎":2000,
+        "12 💎":4000,
+        "59 💎":18000,
+        "113 💎":35000,
+        "601 💎":165000
+    };
+}
+// ============================
+
+let pilihNominal="", harga=0, payment="";
+
+const list = document.getElementById("nominalList");
+for(let n in data){
+    const div = document.createElement("div");
+    div.className="nominal";
+    div.innerHTML = `${n}<br>Rp ${data[n].toLocaleString("id-ID")}`;
+    div.onclick=()=>{
+        document.querySelectorAll(".nominal").forEach(e=>e.classList.remove("active"));
+        div.classList.add("active");
+        pilihNominal=n;
+        harga=data[n];
+        document.getElementById("totalHarga").innerText="Total: Rp "+harga.toLocaleString("id-ID");
+    }
+    list.appendChild(div);
+}
+
+function pilihPay(el,metode){
+    document.querySelectorAll(".pay").forEach(e=>e.classList.remove("active"));
+    el.classList.add("active");
+    payment=metode;
+
+    const info=document.getElementById("paymentInfo");
+    info.style.display="block";
+    info.innerHTML = metode==="DANA"
+        ? "<b>DANA</b><br>085266742727"
+        : "<b>GoPay</b><br>083125843867";
+}
+
+function lanjut(){
+    if(playerId.value=="" || pilihNominal=="" || payment==""){
+        alert("Lengkapi ID, Nominal, dan Metode Pembayaran");
+        return;
+    }
+    localStorage.setItem("id",playerId.value);
+    localStorage.setItem("nominal",pilihNominal);
+    localStorage.setItem("harga",harga);
+    localStorage.setItem("payment",payment);
+    window.location.href="status.html";
+}
+</script>
+
+</body>
+</html>

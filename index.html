@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZuarTopup - Pilih Game</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:linear-gradient(180deg,#ffffff,#e6e6e6);
+}
+
+.header{
+    padding:20px;
+    text-align:center;
+    background:#ffffff;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+
+.header h1{
+    margin:0;
+    font-size:26px;
+    font-weight:800;
+}
+
+.header p{
+    margin:6px 0 0;
+    color:#666;
+    font-size:14px;
+}
+
+.container{
+    padding:20px;
+}
+
+.game-card{
+    background:#fff;
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:16px;
+    box-shadow:0 6px 16px rgba(0,0,0,.12);
+    cursor:pointer;
+    transition:.2s;
+}
+
+.game-card:hover{
+    transform:scale(1.02);
+}
+
+.game-title{
+    font-size:18px;
+    font-weight:700;
+}
+
+.game-desc{
+    font-size:13px;
+    color:#666;
+    margin-top:6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>ZUAR TOP UP</h1>
+    <p>Top Up Game Cepat • Aman • Terpercaya</p>
+</div>
+
+<div class="container">
+
+    <div class="game-card" onclick="pilihGame('Free Fire')">
+        <div class="game-title">🔥 Free Fire</div>
+        <div class="game-desc">Top Up Diamond Resmi</div>
+    </div>
+
+    <div class="game-card" onclick="pilihGame('PUBG Mobile')">
+        <div class="game-title">🎮 PUBG Mobile</div>
+        <div class="game-desc">Top Up UC Resmi</div>
+    </div>
+
+    <div class="game-card" onclick="pilihGame('Mobile Legends')">
+        <div class="game-title">⚔️ Mobile Legends</div>
+        <div class="game-desc">Top Up Diamond Resmi</div>
+    </div>
+
+</div>
+
+<script>
+function pilihGame(game){
+    localStorage.setItem("game", game);
+    window.location.href = "order.html";
+}
+</script>
+
+</body>
+</html>
